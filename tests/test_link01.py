@@ -18,7 +18,7 @@ def test_world_brain_and_course_from_web(task):
     b, wj = example(task)
     assert is_world(b.spec) and b.task == task and b.contract.startswith(f"link01-decision/{task}/")
     t, L, h = sim.load_course(wj)
-    assert t == task and h == json.load(open(wj))["hash"] and h in b.trained_on
+    assert t == task and h == json.load(open(wj, encoding="utf-8"))["hash"] and h in b.trained_on
     w = sim.make_world(task, L, 91001, b.rays)
     o = w.observe()
     assert len(o) == b.sizes[0] == len(b.observation) and 0 <= b.act(o) < len(b.actions)
@@ -58,7 +58,7 @@ def test_questions_and_problem_set(tmp_path):
     _, L, h = sim.load_course(wj)
     counts = Q.build(b, str(tmp_path), L, splits={"train": range(10000, 10001), "test": range(30000, 30001)}, futures=1, horizon=5, log=None)
     rows = D.load(str(tmp_path), "train")
-    meta = json.load(open(tmp_path / "meta.json"))
+    meta = json.load(open(tmp_path / "meta.json", encoding="utf-8"))
     assert counts["train"] == len(rows) > 20 and meta["course"] == h and meta["task"] == "avoid_obstacles"
     r = rows[0]
     assert [o["label"] for o in r["task"]["options"]] == list(LETTERS[:5]) and r["task"]["options"][0]["key"] == "straight"
@@ -85,9 +85,9 @@ def test_question_text_other_tasks(task):
 def test_find_brain_accepts_link01(tmp_path):
     from connect_tycoon.colab import find_brain, find_course
     b, wj = example("goto_target")
-    json.dump(b.spec, open(tmp_path / "link01-goto_target-mine-brain.json", "w"), ensure_ascii=False)
+    json.dump(b.spec, open(tmp_path / "link01-goto_target-mine-brain.json", "w", encoding="utf-8"), ensure_ascii=False)
     assert find_course(str(tmp_path)) is None
-    json.dump(json.load(open(wj)), open(tmp_path / "course.world.json", "w"), ensure_ascii=False)
+    json.dump(json.load(open(wj, encoding="utf-8")), open(tmp_path / "course.world.json", "w", encoding="utf-8"), ensure_ascii=False)
     assert find_brain(str(tmp_path), upload_button=False).endswith("mine-brain.json")
     assert find_course(str(tmp_path)).endswith("course.world.json")
 
@@ -97,10 +97,10 @@ def test_push_world_brain_dry_run(tmp_path, monkeypatch):
     monkeypatch.setenv("CT_HF_DRY_RUN", str(tmp_path / "hf"))
     b, wj = example("avoid_obstacles")
     p = tmp_path / "brain.json"
-    json.dump(b.spec, open(p, "w"), ensure_ascii=False)
+    json.dump(b.spec, open(p, "w", encoding="utf-8"), ensure_ascii=False)
     out = push_world_brain(str(p), name="Min Ji", version="v1", world=wj)
     assert out.endswith("connectailab-rl-min-ji-v1-link01") and sorted(os.listdir(out)) == ["README.md", "brain.json", "connectailab.json", "world.json"]
-    card, info = open(os.path.join(out, "README.md"), encoding="utf-8").read(), json.load(open(os.path.join(out, "connectailab.json")))
+    card, info = open(os.path.join(out, "README.md"), encoding="utf-8").read(), json.load(open(os.path.join(out, "connectailab.json"), encoding="utf-8"))
     assert "pipeline_tag: reinforcement-learning" in card and b.contract in card and "**75%**" in card and "18b2956e" in card
     assert info["trained_on"] == ["18b2956e"] and info["test"]["score"] == b.test["score"] and info["sim_check"]["n"] == 20
     ad = tmp_path / "adapter"
