@@ -12,6 +12,7 @@ AI 교육 브랜드 **[CONNECT AI LAB](https://www.youtube.com/@CONNECT-AI-LAB) 
 
 | | |
 |---|---|
+| 라이브 소개 페이지 (GitHub Pages) | [wonseokjung.github.io/connect-tycoon](https://wonseokjung.github.io/connect-tycoon/) |
 | 설명 (모션그래픽 · 단계별 안내) | [ezerai.xyz/models/rl](https://www.ezerai.xyz/models/rl) |
 | 시뮬레이터 프로그램 | 이 저장소 · 아래 [설치](#설치) |
 | 내 RL 모델 바로 올리기 (Colab · 1분 · 게임 · 실험실 · LINK-01 로봇) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wonseokjung/connect-tycoon/blob/main/notebooks/upload_brain_colab.ipynb) |
