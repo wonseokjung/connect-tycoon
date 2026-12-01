@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONNECT TYCOON · RL AI Company Decision Model · CONNECT AI LAB</title>
+<meta name="description" content="시뮬레이터로 회사의 의사결정 모델을 강화학습시킵니다. PPO + Human-in-the-loop + Qwen3.5-0.8B 증류까지 오픈소스(Apache-2.0).">
+<meta property="og:title" content="CONNECT TYCOON · CONNECT AI LAB">
+<meta property="og:description" content="Open-source RL simulator that trains a company decision-making model with PPO, human-in-the-loop labels, and Qwen3.5-0.8B distillation.">
+<meta property="og:image" content="images/title.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0A09;--bg2:#14110E;--ink:#EBE2D2;--dim:rgba(235,226,210,.64);--faint:rgba(235,226,210,.14);--gold:#D6892A;--goldhi:#F2B45A;--teal:#3FB7A6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter","Pretendard","Noto Sans KR","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif;font-weight:300;line-height:1.58;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.45;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+a{color:var(--goldhi);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1260px;margin:0 auto;padding:0 28px}
+header{padding:28px 0 0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:13px;letter-spacing:.28em;text-transform:uppercase;font-weight:400}.brand b{color:var(--goldhi);font-weight:400}
+nav{display:flex;align-items:center;gap:18px;font-size:14px;flex-wrap:wrap}
+.lang{display:inline-flex;border:1px solid var(--faint);border-radius:8px;overflow:hidden;margin-left:4px}
+.lang button{background:transparent;border:0;color:var(--dim);padding:5px 10px;font:400 12px/1 inherit;cursor:pointer}
+.lang button.on{background:rgba(214,137,42,.22);color:var(--goldhi)}
+.hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:44px;align-items:center;padding:52px 0 32px}
+.hero>div{min-width:0}
+.kicker{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--goldhi);font-weight:400;display:flex;align-items:center;gap:14px}
+.kicker::before{content:"";width:38px;height:1.5px;background:var(--gold)}
+h1{font-family:"Cormorant Garamond","Noto Serif KR",Georgia,serif;font-size:clamp(40px,5.6vw,78px);font-weight:400;letter-spacing:-.015em;line-height:1.05;margin:18px 0 14px}
+h1 em{font-style:italic;color:var(--goldhi)}
+.lead{font-size:clamp(15px,1.25vw,18px);color:var(--dim);max-width:36em;margin:0 0 22px}
+.os-tabs{display:inline-flex;gap:6px;margin-bottom:10px}
+.os-tabs button{border:1px solid var(--faint);background:transparent;color:var(--dim);border-radius:8px;padding:6px 12px;font:400 12px/1 inherit;cursor:pointer}
+.os-tabs button.on{background:rgba(214,137,42,.18);border-color:rgba(214,137,42,.55);color:var(--goldhi)}
+.codebox{position:relative;background:var(--bg2);border:1px solid var(--faint);border-radius:12px;padding:14px 16px;font-family:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;color:var(--ink);overflow-x:auto;margin-bottom:14px}
+.codebox button[data-copy]{position:absolute;right:10px;top:10px;background:rgba(214,137,42,.16);border:1px solid rgba(214,137,42,.5);color:var(--goldhi);border-radius:7px;padding:5px 11px;font:inherit;font-size:11.5px;cursor:pointer}
+.codebox button[data-copy].done{border-color:var(--teal);color:var(--teal)}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;font-size:13.5px;border:1px solid rgba(214,137,42,.55);background:rgba(214,137,42,.15);color:var(--goldhi);text-decoration:none}
+.btn:hover{background:rgba(214,137,42,.26);text-decoration:none}
+.btn.ghost{background:transparent;border-color:var(--faint);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--goldhi)}
+.film{border-radius:16px;overflow:hidden;border:1px solid var(--faint);background:#000;box-shadow:0 36px 110px rgba(0,0,0,.6)}
+.film img{width:100%;display:block}
+.film figcaption{padding:11px 16px;font-size:12.5px;color:var(--dim);border-top:1px solid var(--faint);background:var(--bg2)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.metric{border:1px solid var(--faint);border-radius:14px;padding:22px;background:var(--bg2)}
+.metric.hi{border-color:rgba(214,137,42,.6)}
+.metric small{display:block;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--goldhi);margin-bottom:8px}
+.metric b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:44px;font-weight:400;line-height:1;color:var(--ink)}
+.metric.hi b{color:var(--goldhi)}
+.metric p{margin:8px 0 0;font-size:13.5px;color:var(--dim)}
+section{padding:56px 0 10px}
+h2{font-family:"Cormorant Garamond","Noto Serif KR",Georgia,serif;font-weight:400;font-size:clamp(28px,3.5vw,46px);margin:0 0 8px}
+h2 em{font-style:italic;color:var(--goldhi)}
+.sub{color:var(--dim);margin:0 0 26px;font-size:15px;max-width:52em}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.shot{border:1px solid var(--faint);border-radius:14px;overflow:hidden;background:var(--bg2)}
+.shot img{width:100%;display:block;border-bottom:1px solid var(--faint)}
+.shot .body{padding:18px 20px}
+.shot .num{font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--goldhi)}
+.shot h3{margin:6px 0;font-size:18px;font-weight:400}
+.shot p{margin:0;font-size:13.5px;color:var(--dim)}
+.formula{border:1px solid rgba(214,137,42,.45);background:var(--bg2);border-radius:14px;padding:22px 24px;font-family:"SF Mono",Menlo,monospace;font-size:clamp(13px,1.2vw,16px);color:var(--goldhi);margin-bottom:20px}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.pipe div{border:1px solid var(--faint);border-radius:12px;padding:18px 16px;background:var(--bg2)}
+.pipe b{font-family:Georgia,serif;font-size:26px;color:var(--gold);display:block;line-height:1}
+.pipe h4{margin:10px 0 6px;font-size:15px;font-weight:400}
+.pipe p{margin:0;font-size:13px;color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--faint);background:var(--bg2);border-radius:14px;overflow:hidden}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--faint);vertical-align:top}
+th{color:var(--goldhi);font-weight:400;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+td{color:var(--dim)}td:first-child{color:var(--ink);font-weight:400}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lcard{display:block;border:1px solid var(--faint);border-radius:14px;padding:20px;background:var(--bg2);text-decoration:none;transition:border-color .15s}
+.lcard:hover{border-color:var(--gold);text-decoration:none}
+.lcard small{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--goldhi);margin-bottom:6px}
+.lcard b{display:block;font-size:17px;font-weight:400;color:var(--ink);margin-bottom:6px}
+.lcard span{font-size:13.5px;color:var(--dim)}
+footer{margin-top:64px;border-top:1px solid var(--faint);padding:34px 0 56px;color:var(--dim);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+[data-en]{display:none}
+html[lang="en"] [data-ko]{display:none}
+html[lang="en"] [data-en]{display:inline}
+html[lang="en"] p[data-en],html[lang="en"] div[data-en]{display:block}
+@media (max-width:960px){.hero,.shots,.metrics,.links{grid-template-columns:1fr}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.wrap{padding:0 16px}.pipe{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><b>CONNECT</b> AI LAB × AI CITY BUILDERS</div>
+  <nav>
+    <a href="https://github.com/wonseokjung/connect-tycoon">GitHub</a>
+    <a href="https://www.ezerai.xyz/models/rl"><span data-ko>모션 안내</span><span data-en>Interactive guide</span></a>
+    <a href="https://huggingface.co/WonseokJayJung/connectailab-rl-jay-v1">Hugging Face</a>
+    <a href="https://www.youtube.com/@CONNECT-AI-LAB">YouTube</a>
+    <a href="https://www.aicitybuilders.com/robot"><span data-ko>강화학습 과정</span><span data-en>RL Course</span></a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set-lang="ko" class="on">한국어</button>
+      <button type="button" data-set-lang="en">EN</button>
+    </div>
+  </nav>
+</header>
+
+<div class="hero">
+  <div>
+    <div class="kicker"><span data-ko>RL 의사결정 모델 · JEV · PPO · Apache-2.0</span><span data-en>RL decision model · JEV · PPO · Apache-2.0</span></div>
+    <h1>
+      <span data-ko>시뮬레이터로 키우는<br><em>기업 의사결정</em> 강화학습 AI.</span>
+      <span data-en>Train a company<br><em>decision-making</em> RL model.</span>
+    </h1>
+    <p class="lead" data-ko>모델이 빌딩 꼭대기에서 회사를 수백 번 운영하며 스스로 배우고, 확신 75% 미만인 판단은 사람에게 묻습니다. 노트북 CPU로 PPO를 학습하고, Colab이나 Apple Silicon(MLX)에서 Qwen3.5-0.8B로 증류해 Hugging Face에 올립니다.</p>
+    <p class="lead" data-ko style="font-size:13.5px;margin-top:-12px">GPU 없이 Python 3.9+ CPU만으로 바로 실행 · 실제 카드 거래 713건으로 검증.</p>
+    <p class="lead" data-en>An open-source simulator calibrated on 1.6M public retail, hotel, fraud, and support records. Train PPO on a laptop CPU with human-in-the-loop reviews, backtest on unseen real card transactions, and distill into Qwen3.5-0.8B.</p>
+
+    <div class="os-tabs" role="tablist">
+      <button type="button" class="on" data-os="mac">Mac · Linux</button>
+      <button type="button" data-os="win">Windows (cmd)</button>
+    </div>
+    <div class="codebox" id="os-mac">git clone https://github.com/wonseokjung/connect-tycoon
+cd connect-tycoon
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -e ".[game]" &amp;&amp; connect-tycoon play<button data-copy='git clone https://github.com/wonseokjung/connect-tycoon && cd connect-tycoon && python3 -m venv .venv && source .venv/bin/activate && pip install -e ".[game]" && connect-tycoon play'>Copy</button></div>
+    <div class="codebox" id="os-win" style="display:none">git clone https://github.com/wonseokjung/connect-tycoon
+cd connect-tycoon
+py -m venv .venv &amp;&amp; .venv\Scripts\activate
+pip install -e ".[game]" &amp;&amp; connect-tycoon play<button data-copy='git clone https://github.com/wonseokjung/connect-tycoon && cd connect-tycoon && py -m venv .venv && .venv\Scripts\activate && pip install -e ".[game]" && connect-tycoon play'>Copy</button></div>
+
+    <div class="cta-row">
+      <a class="btn" href="https://colab.research.google.com/github/wonseokjung/connect-tycoon/blob/main/notebooks/rl_decision_model_qwen_colab.ipynb"><span data-ko>Colab으로 Qwen 강화학습 →</span><span data-en>Train Qwen in Colab →</span></a>
+      <a class="btn ghost" href="https://colab.research.google.com/github/wonseokjung/connect-tycoon/blob/main/notebooks/upload_brain_colab.ipynb"><span data-ko>brain.json 1분 업로드</span><span data-en>Upload brain.json (1 min)</span></a>
+      <a class="btn ghost" href="https://www.aicitybuilders.com/explore"><span data-ko>무료 웹 강화학습 실험실</span><span data-en>Free Web RL Lab</span></a>
+    </div>
+  </div>
+  <figure class="film" style="margin:0">
+    <img src="images/hero.gif" alt="CONNECT TYCOON 모델이 회사를 운영하는 하루">
+    <figcaption>
+      <span data-ko>판단 하나가 빛줄기가 되어 각 부서로 내려가고, 결과가 이익·고객 만족·사고로 돌아옵니다.</span>
+      <span data-en>Each decision travels down the company tower and returns as profit, customer satisfaction, or risk events.</span>
+    </figcaption>
+  </figure>
+</div>
+
+<section>
+  <h2><span data-ko>학습에 쓰지 않은 <em>실제 카드 거래 713건</em> 검증</span><span data-en>Tested on <em>713 unseen real card transactions</em></span></h2>
+  <p class="sub" data-ko>시뮬레이터는 6개 업종 공개 데이터 160만 건의 확률표로 학습하고, 매 학습이 끝나면 한 번도 보지 않은 실제 카드 거래 713건(사기 177건)과 실제 수요로 채점합니다.</p>
+  <p class="sub" data-en>Trained purely inside the calibrated simulator, then evaluated on 713 held-out real credit card transactions (177 fraud cases) and replayed real demand.</p>
+  <div class="metrics">
+    <div class="metric">
+      <small><span data-ko>규칙 사장 (기준선)</span><span data-en>Rule-based baseline</span></small>
+      <b>68%</b>
+      <p data-ko>사기 손실 절감 · 잡은 사기 138/177건 · 월 이익 305만</p>
+      <p data-en>Fraud loss reduced · 138/177 caught · 3.05M/mo profit</p>
+    </div>
+    <div class="metric">
+      <small><span data-ko>강의 회사 모델</span><span data-en>Lecture company model</span></small>
+      <b>74%</b>
+      <p data-ko>사기 손실 절감 · 잡은 사기 145/177건 · 월 이익 1,059만</p>
+      <p data-en>Fraud loss reduced · 145/177 caught · 10.59M/mo profit</p>
+    </div>
+    <div class="metric hi">
+      <small><span data-ko>일반 회사 이어서 강화학습 (PPO)</span><span data-en>General profile PPO RL</span></small>
+      <b>90%</b>
+      <p data-ko>사기 손실 절감 · 잡은 사기 161/177건 · 월 이익 1,243만</p>
+      <p data-en>Fraud loss reduced · 161/177 caught · 12.43M/mo profit</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span data-ko>학습은 <em>이렇게</em> 됩니다</span><span data-en>How <em>training</em> works</span></h2>
+  <p class="sub" data-ko>규칙을 따라 배우는 v0에서 시작해, PPO 강화학습과 사람 라벨(Human-in-the-loop)로 v1, v2… 버전을 키워 나갑니다.</p>
+  <p class="sub" data-en>Start from imitation learning (v0), then evolve through PPO reinforcement learning and confidence-gated human review cards.</p>
+  <div class="shots">
+    <article class="shot"><img src="images/training.png" alt="PPO training curve"><div class="body"><span class="num">STEP 01</span><h3><span data-ko>따라 배우기(v0) → PPO 강화학습</span><span data-en>Imitation (v0) → PPO RL</span></h3><p data-ko>회사를 60회 × 24달 운영하며 보상이 높은 판단을 스스로 강화하고, 가장 좋은 시점의 모델을 다음 버전으로 저장합니다.</p><p data-en>Runs 60 × 24 simulated months, improving policy weights via PPO and keeping the best validation checkpoint.</p></div></article>
+    <article class="shot"><img src="images/review-refund.png" alt="Human in the loop review card"><div class="body"><span class="num">STEP 02</span><h3><span data-ko>확신 75% 미만일 때만 사람에게 질문</span><span data-en>Human review only below 75% confidence</span></h3><p data-ko>모델이 애매해하는 판단에서만 게임을 잠시 멈추고 카드를 띄웁니다. 대표님이 고른 답이 다음 학습 라벨이 됩니다.</p><p data-en>Pauses only when uncertain and asks you to pick; your answer becomes supervised guidance for the next round.</p></div></article>
+    <article class="shot"><img src="images/feedback.png" alt="Instant simulation grading"><div class="body"><span class="num">STEP 03</span><h3><span data-ko>선택지별 한 달 끝까지 바로 채점</span><span data-en>Instant counterfactual grading</span></h3><p data-ko>시뮬레이터가 각 선택지를 넣었을 때의 한 달 결과를 바로 비교해 내 판단이 어땠는지 즉시 보여 줍니다.</p><p data-en>Replays the month under every option so you immediately see how your decision impacted profit, risk, and satisfaction.</p></div></article>
+    <article class="shot"><img src="images/studio.png" alt="Model version history"><div class="body"><span class="num">STEP 04</span><h3><span data-ko>v1, v2… 버전별 성장 &amp; brain.json 저장</span><span data-en>Version progression &amp; brain.json export</span></h3><p data-ko>버전마다 월 이익과 실제 데이터 점수가 쌓이고, 저장한 brain.json을 다른 PC에 끌어다 놓거나 Qwen 학습 선생님으로 씁니다.</p><p data-en>Track monthly profit across versions and export brain.json to resume anywhere or distill into Qwen3.5-0.8B.</p></div></article>
+  </div>
+</section>
+
+<section>
+  <h2><span data-ko>보상은 <em>결과</em>에 주고, <em>Qwen3.5-0.8B</em>로 옮깁니다</span><span data-en>Reward outcomes. Distill into <em>Qwen3.5-0.8B</em>.</span></h2>
+  <div class="formula"><span data-ko>보상 = 이익 × 번 돈 + 고객 만족 × 만족 변화 − 위험 회피 × 사고</span><span data-en>Reward = profit_w × revenue + satisfaction_w × Δsatisfaction − risk_w × incidents</span></div>
+  <p class="sub" data-ko>행동에 억지 점수를 매기지 않고 결과만 계산합니다. 시뮬레이터에서 키운 brain.json을 선생님 삼아 Qwen3.5-0.8B가 글로 된 경영 상황을 보고 선택·확률·확신으로 답하도록 학습합니다 (JEV 호환 형식).</p>
+  <p class="sub" data-en>Use your simulator-trained brain.json as teacher to train Qwen3.5-0.8B via SFT (LoRA) + group-normalized RL with KL control, outputting JEV-compatible choice, probabilities, and confidence.</p>
+  <div class="pipe">
+    <div><b>01</b><h4><span data-ko>문제집 생성</span><span data-en>Counterfactual dataset</span></h4><p data-ko>선택지마다 한 달 끝까지 돌려 선택지별 점수를 산출</p><p data-en>Roll out every option through month-end to score each choice</p></div>
+    <div><b>02</b><h4><span data-ko>지도학습 (LoRA)</span><span data-en>SFT (LoRA)</span></h4><p data-ko>최고 점수 보기 글자를 Qwen3.5-0.8B가 학습</p><p data-en>Fine-tune Qwen3.5-0.8B on top-scoring actions</p></div>
+    <div><b>03</b><h4><span data-ko>언어모델 RL</span><span data-en>Group RL + KL</span></h4><p data-ko>평균보다 나은 보기의 확률을 묶음 표준화로 강화</p><p data-en>Boost above-average actions with KL regularization</p></div>
+    <div><b>04</b><h4><span data-ko>실전 채점</span><span data-en>Live eval</span></h4><p data-ko>Qwen을 사장 자리에 앉혀 한 달 운영 + 실제 카드 713건 시험</p><p data-en>Seat Qwen as CEO + test on 713 real card transactions</p></div>
+    <div><b>05</b><h4><span data-ko>Hugging Face 공개</span><span data-en>Publish to HF</span></h4><p data-ko>connectailab-rl-이름-버전 어댑터와 모델 카드 자동 업로드</p><p data-en>Auto-publish adapter + model card (MLX or PyTorch)</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span data-ko>함께 이어지는 <em>Colab · 수업 · 실험실</em></span><span data-en>Notebooks, <em>courses &amp; labs</em></span></h2>
+  <div class="links">
+    <a class="lcard" href="https://huggingface.co/WonseokJayJung/connectailab-rl-jay-v1"><small>Hugging Face · First Result</small><b>connectailab-rl-jay-v1</b><span data-ko>학습 전 −1,340만 → SFT +635만 → RL +757만 · 실제 사기 손실 37% → 71% 절감</span><span data-en>Before −13.4M → SFT +6.35M → RL +7.57M · real fraud loss cut 37% → 71%</span></a>
+    <a class="lcard" href="https://colab.research.google.com/github/wonseokjung/connect-tycoon/blob/main/notebooks/logistics_brain_qwen_colab.ipynb"><small>Colab ③ · Logistics → Qwen</small><b><span data-ko>물류 두뇌 → Qwen3.5</span><span data-en>Logistics Brain → Qwen</span></b><span data-ko>시험 24일 289점 달성 (규칙 사장 86점 · 학습 전 87점 · MLX/Colab)</span><span data-en>289 pts on 24-day test vs 86 rule baseline (pre-training 87 pts)</span></a>
+    <a class="lcard" href="https://colab.research.google.com/github/wonseokjung/connect-tycoon/blob/main/notebooks/link01_decision_model_colab.ipynb"><small>Colab ④ · Physical AI</small><b><span data-ko>LINK-01 로봇 의사결정 모델</span><span data-en>LINK-01 Robot Decision Model</span></b><span data-ko>GPU 약 1시간 학습 · 웹 로봇 학습기(ezerai.xyz/robot-lab/world) 연동</span><span data-en>~1h GPU training paired with the interactive robot web lab</span></a>
+  </div>
+</section>
+
+<footer>
+  <div><b style="color:var(--ink);font-weight:400">CONNECT TYCOON</b> · Apache-2.0 · CONNECT AI LAB × AI CITY BUILDERS (교육용 합성 시뮬레이터 모형)</div>
+  <div>
+    <a href="https://github.com/wonseokjung/connect-tycoon">GitHub</a> ·
+    <a href="https://www.youtube.com/@CONNECT-AI-LAB">YouTube</a> ·
+    <a href="https://www.aicitybuilders.com/robot">RL Course</a> ·
+    <a href="https://www.ezerai.xyz/models/rl">ezerai.xyz</a>
+  </div>
+</footer>
+</div>
+
+<script>
+const setLang = (lang) => {
+  const l = lang === 'en' ? 'en' : 'ko';
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-set-lang]').forEach(b => b.classList.toggle('on', b.dataset.setLang === l));
+};
+document.querySelectorAll('[data-set-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+const qLang = new URLSearchParams(location.search).get('lang');
+if (qLang === 'en') setLang('en');
+document.querySelectorAll('[data-os]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('[data-os]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('os-mac').style.display = b.dataset.os === 'mac' ? 'block' : 'none';
+    document.getElementById('os-win').style.display = b.dataset.os === 'win' ? 'block' : 'none';
+  });
+});
+document.querySelectorAll('button[data-copy]').forEach(b => {
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(b.dataset.copy).then(() => {
+      b.textContent = 'Copied';
+      b.classList.add('done');
+      setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1600);
+    });
+  });
+});
+</script>
+</body>
+</html>
